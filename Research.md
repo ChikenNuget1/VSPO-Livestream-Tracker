@@ -99,16 +99,6 @@ Popups resize automatically to fit their content.
 
 Content scripts can access and manipulate web pages. Content scripts are load into web pages and run in the context of that particular page.
 
-### What does the browser need to know about my extension?
-Firefox identifies extensions by an icon in various parts of the interface. So an icon must be provided.
-For Firefox:
-- Define an ```action```, which is a button attached to the Firefox toolbar.
-    - For the button we must supply:
-        - A default icon, and icons to use when Firefox displays light and dark text
-        - A tooltip
-        - A popup to display when the user presses the button. The popup includes HTMl, CSS, and JavaScript.
-- Define an icon for the extension. The add-ons manager displays the icon with the extension details
-
 ### Storage
 [Firefox Documentation](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage)
 

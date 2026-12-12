@@ -21,15 +21,40 @@ A browser extension that aggregates livestream information from VSPO members acr
 - Must support the three popular streaming platforms, Youtube, Twitch, and Twitcast
 
 # Research
-## How do I retrieve live streams?
+## How do I retrieve related video data?
+### Youtube
+[Youtube Documentation](https://developers.google.com/youtube/data/guides/implementation/videos)
+Youtube has the Youtube Data API.
 
-## How do I retrieve scheduled streams?
+We can retrieve a channel's uploaded videos.
+#### Step 1: Retrieve the playlist ID for the channel's uploaded videos
+Call the ```channels.list``` method to retrieve the ID of the playlist that contains the channel's uploaded videos.
+There are several ways to identify the channel:
+    - Set the ```mine``` parameter to ```true``` to retrieve information for the authenticated user's YouTube channel. Your request must be authorized using OAuth 2.0.
+    - Set the ```forUsername``` parameter to a YouTube username to retrieve information for the channel associated with that username.
+    - Set the ```id``` parameter to the YouTube channel ID that uniquely identifies the channel for which you are retrieving information.
+#### Step 2: Retrieve the list of uploaded videos.
+Call the ```playlistItems.list``` method to retrieve the list of uploaded videos. Set the ```playlistId``` parameter's value to the value obtained in step 1.
 
-## How do I retrieve past streams?
+We can also retrieve live broadcasts of a channel by calling the ```liveBroadcasts.list``` method. We can then filter by ```broadcastStatus```.
+
+### Twitch
+[Twitch Documentation](https://dev.twitch.tv/docs/api/videos)
+
+When a broadcaster enables on-demand videos, their live streams are saved as videos.
+
+The Twitch API lets apps:
+    Display a list of videos. Users can then select a video from the list to watch.
+    
+To get videos, use the [Get Videos](https://dev.twitch.tv/docs/api/reference/videos#get-videos) API. The API lets you get videos by ID, by broadcaster, or by game. The request requires an app access token or user access token.
+
+#### Getting videos by ID
+To get videos by ID, set the id query parameter to the ID of the video you want to get. To specify multiple IDs, repeat the id parameter for each video you want to get. ```id=123&id=456&id=789```
+
+#### Getting videos by broadcaster
+To get a broadcaster's videos, set the ```user_id``` query parameter to the ID of the broadcaster whose videos you want to get. The API returns the videos in descending order by when they were created.
 
 ## How do I identify VSPO members?
-
-## How do browser notifications work?
 
 ## How do browser extensions work?
 An extension consists of a collection of files, packaged for distribution and installation.
@@ -153,7 +178,7 @@ To use this API you need to have the ```"alarms"``` permission
 ```alarms.getAll()```
     Retrieve all scheduled alarms.
 
-#### Evenets
+#### Events
 ```alarms.onAlarm```
     Fired when an alarm goes off.
 
@@ -192,9 +217,13 @@ To use this API, you need to have the ```"notifications"``` permission
 ```notifications.onShown```
     Fired immediately after a notification  has been shown
 
-### How can it communicate with APIs?
-
 # Next Steps
 
 # Sources / References
 https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions
+
+https://developers.google.com/youtube/data
+
+https://dev.twitch.tv/docs/api/
+
+https://developer.chrome.com/docs/extensions/how-to/integrate/oauth

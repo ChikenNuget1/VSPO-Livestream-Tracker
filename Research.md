@@ -217,6 +217,126 @@ To use this API, you need to have the ```"notifications"``` permission
 ```notifications.onShown```
     Fired immediately after a notification  has been shown
 
+# API Research
+
+### For YouTube Data API
+To get videos we need to go through a two step process.
+
+First, we need to ```channels.list``` where we will get the JSON body of the channel's information.
+
+```
+curl \
+  'https://youtube.googleapis.com/youtube/v3/channels?part=snippet%2CcontentDetails%2Cstatistics&forHandle=%40GoogleDevelopers&key=[YOUR_API_KEY]' \
+  --header 'Accept: application/json' \
+  --compressed
+```
+
+From here we must find the 
+```
+"contentDetails": {
+        "relatedPlaylists": {
+          "likes": "",
+          "uploads": "UU_x5XG1OV2P6uZZ5FSM9Ttw"
+        }
+      }
+```
+We want to extract the ```uploads``` string, in this case ```UU_x5XG1OV2P6uZZ5FSM9Ttw```.
+
+Once we have extracted this we need to go to ```playlistItems.list``` where we can then see the videos. Example output below for one video.
+```
+curl \
+  'https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet%2CcontentDetails&maxResults=25&playlistId=PLBCF2DAC6FFB574DE&key=[YOUR_API_KEY]' \
+  --header 'Accept: application/json' \
+  --compressed
+```
+
+```
+{
+      "kind": "youtube#playlistItem",
+      "etag": "IPSK8qYBjUgIrMHNlvHgw0NNAcM",
+      "id": "UExCQ0YyREFDNkZGQjU3NERFLkE2OTA3QzIwNEI3RjYxMDE",
+      "snippet": {
+        "publishedAt": "2013-10-18T14:55:24Z",
+        "channelId": "UCvceBgMIpKb4zK1ss-Sh90w",
+        "title": "Andrew Willis, Skatepark Engineer",
+        "description": "Andrew Willis built a skatepark in East London using reclaimed materials left over from the Olympic Games, creating a lasting legacy for the local community of Hackney Wick.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/GvgqDSnpRQM/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/GvgqDSnpRQM/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/GvgqDSnpRQM/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/GvgqDSnpRQM/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          }
+        },
+        "channelTitle": "Google Search Stories",
+        "playlistId": "PLBCF2DAC6FFB574DE",
+        "position": 0,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "GvgqDSnpRQM"
+        },
+        "videoOwnerChannelTitle": "Google Search Stories",
+        "videoOwnerChannelId": "UCvceBgMIpKb4zK1ss-Sh90w"
+      },
+      "contentDetails": {
+        "videoId": "GvgqDSnpRQM",
+        "videoPublishedAt": "2013-10-18T07:03:29Z"
+      }
+    },
+```
+
+After testing, I have confirmed that this method lists out current livestreams and even upcoming livestreams.
+
+Once we have this info. We can extract the ```videoId``` from ```contentDetails```.
+
+With that we can access the ```videos.list``` endpoint to gain information on the video to see whether it is live, upcoming, or done.
+
+After research, we just need to look at the ```liveBroadcastContent``` to tell whether it is live, upcoming, or done.
+
+| Status | Resulting Code |
+| :---: | :---: | 
+| Upcoming | ```"liveBroadcastContent": "upcoming"``` | 
+| Live | ```"liveBroadcastContent": "live"``` | 
+| Finished | ```"liveBroadcastContent": "none"``` | 
+
+
+After testing, using the ```videos.list``` for multiple videos is way more efficient. Just split video id by ','.
+
+Ok. Adding ```liveStreamingDetails``` to the requested parameters of ```videos.list``` return the exact scheduled, started, and end dates and time.
+
+```
+      "liveStreamingDetails": {
+        "actualStartTime": "2026-12-11T12:10:57Z",
+        "actualEndTime": "2026-12-11T15:45:13Z",
+        "scheduledStartTime": "2026-12-11T12:15:00Z"
+      }
+```
+Is the format for a finished stream.
+
+An upcoming stream will only have ```scheduledStartTime```.
+
+A live stream will have ```scheduledStartTime``` and ```actualStartTime```.
+
+All the times in the response body is in UTC so must be converted.
+
+For both API endpoints, we do not need the OAuth access key but do need the API key.
+
+Not confirmed yet but I imagine this is an aggregate of both livestream and uploaded videos and it sorted them by most recent to oldest.
+
 # Next Steps
 
 # Sources / References
